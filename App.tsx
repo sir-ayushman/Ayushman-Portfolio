@@ -1,7 +1,38 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { PROJECTS, EXPERIENCES, SKILLS, SOCIAL_LINKS, PROFILE_IMAGE } from './constants';
 import MagicCanvas from './components/MagicCanvas';
 import { geminiService } from './services/geminiService';
+
+const FloatingNodes: React.FC = () => {
+  const nodes = useMemo(() => Array.from({ length: 15 }).map((_, i) => ({
+    id: i,
+    left: `${Math.random() * 100}%`,
+    top: `${Math.random() * 100}%`,
+    size: Math.random() * 4 + 2,
+    delay: `${Math.random() * 10}s`,
+    duration: `${Math.random() * 20 + 15}s`
+  })), []);
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-[0] overflow-hidden">
+      {nodes.map(node => (
+        <div 
+          key={node.id}
+          className="absolute rounded-full bg-[#d4af37] opacity-20 floating-node"
+          style={{
+            left: node.left,
+            top: node.top,
+            width: `${node.size}px`,
+            height: `${node.size}px`,
+            animationDelay: node.delay,
+            animationDuration: node.duration,
+            boxShadow: '0 0 10px rgba(212, 175, 55, 0.4)'
+          }}
+        />
+      ))}
+    </div>
+  );
+};
 
 const CustomCursor: React.FC = () => {
   const dotRef = useRef<HTMLDivElement>(null);
@@ -77,20 +108,20 @@ const Navbar: React.FC = () => {
     <>
       <nav className={`fixed top-0 w-full z-[150] transition-all duration-700 ${scrolled ? 'py-4 glass-card shadow-[0_10px_40px_rgba(0,0,0,0.5)]' : 'py-8 lg:py-12'}`}>
         <div className="max-w-7xl mx-auto px-6 lg:px-10 flex justify-between items-center">
-          <a href="#" className="flex flex-col group relative">
+          <a href="#" className="flex flex-col group relative z-[160]">
             <span className="text-xl lg:text-3xl font-black tracking-tighter text-[#d4af37] uppercase group-hover:tracking-[0.15em] transition-all">AYUSHMAN</span>
-            <span className="text-[6px] lg:text-[8px] font-black tracking-[0.5em] text-zinc-600 uppercase">Lead Architect // Strategist</span>
+            <span className="text-[6px] lg:text-[8px] font-black tracking-[0.5em] text-zinc-400 uppercase">Lead Architect // Strategist</span>
           </a>
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex gap-16 text-[10px] font-black tracking-[0.4em] uppercase">
             {navLinks.map(l => (
-              <a key={l} href={`#${l}`} className="text-zinc-500 hover:text-white transition-all hover:scale-110 active:scale-90">{l}</a>
+              <a key={l} href={`#${l}`} className="text-zinc-300 hover:text-white transition-all hover:scale-110 active:scale-90">{l}</a>
             ))}
           </div>
 
           <div className="flex items-center gap-6">
-            <a href={SOCIAL_LINKS.linkedin} target="_blank" className="hidden sm:block bg-[#0077b5] text-white px-8 py-3 rounded-full text-[10px] font-black uppercase tracking-widest hover:brightness-125 transition-all shadow-lg hover:shadow-[#0077b5]/30">Connect</a>
+            <a href={SOCIAL_LINKS.linkedin} target="_blank" className="hidden sm:block gold-shimmer-btn text-black px-10 py-3 rounded-full text-[11px] font-black uppercase tracking-widest hover:scale-110 transition-all shadow-lg animate-connect-pulse-gold">Connect</a>
             
             {/* Mobile Menu Toggle */}
             <button 
@@ -125,8 +156,8 @@ const Navbar: React.FC = () => {
             </a>
           ))}
           <div className="mt-12 flex flex-col gap-6">
-            <a href={SOCIAL_LINKS.linkedin} target="_blank" className="bg-[#0077b5] text-white px-12 py-4 rounded-full text-[12px] font-black uppercase tracking-widest">Connect on LinkedIn</a>
-            <span className="text-zinc-600 text-[8px] font-black tracking-[0.5em] uppercase">Ayushman Kumar Mantri // V.8</span>
+            <a href={SOCIAL_LINKS.linkedin} target="_blank" className="gold-shimmer-btn text-black px-12 py-5 rounded-full text-[13px] font-black uppercase tracking-widest animate-connect-pulse-gold shadow-2xl">Connect on LinkedIn</a>
+            <span className="text-zinc-400 text-[8px] font-black tracking-[0.5em] uppercase">Ayushman Kumar Mantri // V.8.3</span>
           </div>
         </div>
       </div>
@@ -141,8 +172,18 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); });
-    }, { threshold: 0.1 });
+      entries.forEach(e => { 
+        if (e.isIntersecting) {
+          e.target.classList.add('active');
+          // Once active, we don't need to observe it anymore
+          observer.unobserve(e.target);
+        }
+      });
+    }, { 
+      threshold: 0.15,
+      rootMargin: "0px 0px -50px 0px"
+    });
+    
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -168,28 +209,29 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="relative">
+    <div className="relative min-h-screen bg-[#050505]">
       <CustomCursor />
+      <FloatingNodes />
       <Navbar />
       
-      <main>
+      <main className="relative z-10">
         {/* Hero Section */}
         <section className="min-h-screen flex flex-col justify-center items-center text-center px-6 lg:px-10 relative overflow-hidden bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.05)_0%,transparent_70%)]">
           <div className="reveal active max-w-7xl w-full">
-            <span className="text-[#d4af37] font-black tracking-[1em] uppercase text-[9px] lg:text-[11px] mb-8 lg:mb-12 block animate-pulse">System Online // Master Architect</span>
-            <h1 className="font-serif leading-[0.8] tracking-tighter mb-16 lg:mb-24">
-              <span className="block text-[clamp(3.5rem,15vw,16rem)] text-shimmer-gold transition-transform duration-[1.5s] ease-out" style={{ transform: `translate3d(${mousePos.x * 1.5}px, ${mousePos.y * 1.5}px, 0)` }}>
+            <span className="text-[#d4af37] font-black lg:tracking-[1em] tracking-[0.4em] uppercase text-[9px] lg:text-[11px] mb-8 lg:mb-12 block animate-pulse">System Online // Master Architect</span>
+            <h1 className="font-serif leading-[0.9] tracking-tighter mb-16 lg:mb-24">
+              <span className="block text-[clamp(3rem,15vw,16rem)] text-shimmer-gold transition-transform duration-[1.5s] ease-out pb-4" style={{ transform: `translate3d(${mousePos.x * 1.5}px, ${mousePos.y * 1.5}px, 0)` }}>
                 Ayushman
               </span>
-              <span className="block italic text-[clamp(2.5rem,11vw,12rem)] opacity-30 transition-transform duration-[2s] ease-out" style={{ transform: `translate3d(${mousePos.x * -1.5}px, ${mousePos.y * -1.5}px, 0)` }}>
+              <span className="block italic text-[clamp(2rem,11vw,12rem)] text-white opacity-40 transition-transform duration-[2s] ease-out" style={{ transform: `translate3d(${mousePos.x * -1.5}px, ${mousePos.y * -1.5}px, 0)` }}>
                 Kumar Mantri
               </span>
             </h1>
-            <p className="text-zinc-500 text-lg md:text-2xl lg:text-4xl font-light italic leading-relaxed max-w-3xl mx-auto mb-16 lg:mb-20 px-4">
+            <p className="text-zinc-300 text-lg md:text-2xl lg:text-4xl font-light italic leading-relaxed max-w-3xl mx-auto mb-16 lg:mb-20 px-4">
               "Fusing <span className="text-white border-b-2 border-[#d4af37]">absolute complexity</span> with <br /> high-end, obsidian-sharp <span className="text-[#d4af37]">aesthetics</span>."
             </p>
             <div className="flex gap-6 lg:gap-10 justify-center">
-              <a href="#projects" className="group relative bg-[#d4af37] text-black px-12 lg:px-20 py-4 lg:py-6 rounded-full font-black text-[10px] lg:text-[12px] tracking-[0.4em] lg:tracking-[0.5em] uppercase hover:scale-110 active:scale-95 transition-all shadow-[0_20px_60px_rgba(212,175,55,0.4)] overflow-hidden">
+              <a href="#projects" className="group relative gold-shimmer-btn text-black px-12 lg:px-20 py-4 lg:py-6 rounded-full font-black text-[10px] lg:text-[12px] tracking-[0.4em] lg:tracking-[0.5em] uppercase hover:scale-110 active:scale-95 transition-all shadow-[0_20px_60px_rgba(212,175,55,0.5)] overflow-hidden">
                 <span className="relative z-10">Archive V.1</span>
                 <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
               </a>
@@ -197,8 +239,8 @@ const App: React.FC = () => {
           </div>
         </section>
 
-        {/* About Section - Holographic Diffraction */}
-        <section id="about" className="py-32 lg:py-60 px-6 lg:px-10 max-w-7xl mx-auto relative">
+        {/* About Section */}
+        <section id="about" className="py-32 lg:py-60 px-6 lg:px-10 max-w-7xl mx-auto relative z-20">
           <div className="grid lg:grid-cols-2 gap-20 lg:gap-32 items-center">
             <div className="reveal relative">
               <div 
@@ -206,7 +248,7 @@ const App: React.FC = () => {
                 style={{ transform: `rotateY(${mousePos.x * 0.2}deg) rotateX(${mousePos.y * -0.2}deg)` }}
               >
                 <div className="holographic-frame aspect-[3/4] rounded-[2.5rem] lg:rounded-[4rem] overflow-hidden border-2 lg:border-4 border-[#d4af37]/20 shadow-[0_40px_80px_-20px_rgba(0,0,0,1)] bg-zinc-900 group">
-                  <img src={PROFILE_IMAGE} alt="Ayushman" className="w-full h-full object-cover grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-[2s] scale-105" />
+                  <img src={PROFILE_IMAGE} alt="Ayushman" className="w-full h-full object-cover grayscale brightness-75 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-[2s] scale-105" />
                 </div>
                 
                 {/* Dynamic Quote Card */}
@@ -224,11 +266,11 @@ const App: React.FC = () => {
             </div>
 
             <div className="reveal lg:pl-20 mt-16 lg:mt-0">
-              <span className="text-[#d4af37] font-black tracking-[0.8em] lg:tracking-[1em] uppercase text-[10px] lg:text-[12px] mb-8 lg:mb-12 block opacity-50 text-center lg:text-left">Identity Matrix // V.7.5</span>
-              <h2 className="text-5xl lg:text-[8vw] font-serif tracking-tighter leading-none mb-10 lg:mb-14 text-center lg:text-left">
-                Architect of <br /> <span className="opacity-20 italic">Intelligence.</span>
+              <span className="text-[#d4af37] font-black tracking-[0.8em] lg:tracking-[1em] uppercase text-[10px] lg:text-[12px] mb-8 lg:mb-12 block opacity-80 text-center lg:text-left">Identity Matrix // V.7.5</span>
+              <h2 className="text-5xl lg:text-[8vw] font-serif tracking-tighter text-white leading-none mb-10 lg:mb-14 text-center lg:text-left">
+                Architect of <br /> <span className="text-white/20 italic">Intelligence.</span>
               </h2>
-              <p className="text-zinc-400 text-xl lg:text-2xl leading-relaxed font-light mb-12 lg:mb-20 max-w-xl text-center lg:text-left mx-auto lg:mx-0">
+              <p className="text-zinc-300 text-xl lg:text-2xl leading-relaxed font-light mb-12 lg:mb-20 max-w-xl text-center lg:text-left mx-auto lg:mx-0">
                 I forge <span className="text-white font-bold underline decoration-[#d4af37] underline-offset-[12px]">interfaces</span> that bridge abstract machine logic and visceral human intuition.
               </p>
               
@@ -236,7 +278,7 @@ const App: React.FC = () => {
                 {SKILLS.map((s, idx) => (
                   <div 
                     key={s} 
-                    className="skill-pill reveal px-6 lg:px-12 py-3 lg:py-6 rounded-full border-2 border-white/5 bg-white/[0.02] hover:bg-[#d4af37] hover:text-black hover:border-transparent transition-all duration-500 cursor-default text-[9px] lg:text-[12px] font-black uppercase tracking-widest shadow-xl"
+                    className="skill-pill reveal px-6 lg:px-12 py-3 lg:py-6 rounded-full border-2 border-white/20 bg-white/[0.05] hover:bg-[#d4af37] hover:text-black hover:border-transparent transition-all duration-500 cursor-default text-[9px] lg:text-[12px] font-black uppercase tracking-widest shadow-xl text-white"
                     style={{ transitionDelay: `${idx * 50}ms` }}
                   >
                     {s}
@@ -247,31 +289,31 @@ const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Projects Section - Multi-Colored Branding */}
-        <section id="projects" className="py-32 lg:py-60 px-6 lg:px-10 border-t border-white/5 bg-[#030303]">
+        {/* Projects Section */}
+        <section id="projects" className="py-32 lg:py-60 px-6 lg:px-10 border-t border-white/10 bg-[#030303] relative z-20">
           <div className="max-w-7xl mx-auto">
             <div className="reveal mb-24 lg:mb-40 text-center lg:text-left flex flex-col items-center lg:items-start">
-              <span className="text-[#d4af37] font-bold tracking-[0.6em] lg:tracking-[0.8em] uppercase text-[10px] lg:text-[12px] mb-6 lg:mb-8 block opacity-40">Portfolio Archive</span>
-              <h2 className="text-5xl lg:text-[9vw] font-serif tracking-tighter leading-none text-center lg:text-left">Selected <br /> <span className="italic opacity-10">Works.</span></h2>
+              <span className="text-[#d4af37] font-bold tracking-[0.6em] lg:tracking-[0.8em] uppercase text-[10px] lg:text-[12px] mb-6 lg:mb-8 block opacity-60">Portfolio Archive</span>
+              <h2 className="text-5xl lg:text-[9vw] font-serif tracking-tighter leading-none text-center lg:text-left text-white">Selected <br /> <span className="italic text-white/10">Works.</span></h2>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-32 lg:gap-y-80 gap-x-12 lg:gap-x-32">
               {PROJECTS.map((p, idx) => (
-                <div key={idx} className="reveal group" style={{ transitionDelay: `${idx * 200}ms` }}>
+                <div key={idx} className="reveal group" style={{ transitionDelay: `${idx * 150}ms` }}>
                   <a href={p.link} target="_blank" className="block relative">
-                    <div className="holographic-frame aspect-[16/10] bg-zinc-950 rounded-[2rem] lg:rounded-[4rem] overflow-hidden mb-8 lg:mb-16 shadow-[0_40px_80px_-20px_rgba(0,0,0,1)] transition-all duration-1000 group-hover:scale-105 group-hover:rotate-2">
-                      <img src={p.image} alt={p.title} className="w-full h-full object-cover grayscale brightness-40 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-[2s] scale-110" />
+                    <div className="holographic-frame aspect-[16/10] bg-zinc-950 rounded-[2rem] lg:rounded-[4rem] overflow-hidden mb-8 lg:mb-16 shadow-[0_40px_80px_-20px_rgba(0,0,0,1)] transition-all duration-1000 group-hover:scale-105 group-hover:rotate-2 border border-white/5">
+                      <img src={p.image} alt={p.title} className="w-full h-full object-cover grayscale brightness-75 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-[2s] scale-110" />
                     </div>
                     <div className="px-4 lg:px-10 space-y-6 lg:space-y-12">
                       <div className="flex flex-wrap gap-2 lg:gap-4">
                         {p.tags.map(t => (
-                          <span key={t} className="text-[8px] lg:text-[10px] font-bold uppercase tracking-[0.3em] lg:tracking-[0.5em] text-zinc-600 border border-white/10 px-4 lg:px-6 py-1.5 lg:py-2 rounded-full group-hover:text-[#d4af37] transition-colors">{t}</span>
+                          <span key={t} className="text-[8px] lg:text-[10px] font-bold uppercase tracking-[0.3em] lg:tracking-[0.5em] text-zinc-300 border border-white/20 px-4 lg:px-6 py-1.5 lg:py-2 rounded-full group-hover:text-[#d4af37] transition-colors">{t}</span>
                         ))}
                       </div>
                       <div>
                         <span className="text-[#d4af37] font-black tracking-[0.6em] lg:tracking-[1em] uppercase text-[9px] lg:text-[11px] mb-4 lg:mb-6 block group-hover:translate-x-4 transition-transform">{p.category}</span>
-                        <h3 className="text-4xl lg:text-8xl font-serif text-white tracking-tighter leading-none mb-6 lg:mb-12 group-hover:text-shimmer-gold transition-all">{p.title}</h3>
-                        <p className="text-zinc-500 text-lg lg:text-2xl font-light italic leading-relaxed max-w-xl group-hover:text-zinc-200 transition-all">
+                        <h3 className="text-4xl lg:text-7xl font-serif text-white tracking-tighter leading-none mb-6 lg:mb-12 group-hover:text-[#d4af37] transition-all">{p.title}</h3>
+                        <p className="text-zinc-400 text-lg lg:text-2xl font-light italic leading-relaxed max-w-xl group-hover:text-zinc-100 transition-all">
                           {p.description}
                         </p>
                       </div>
@@ -284,25 +326,25 @@ const App: React.FC = () => {
         </section>
 
         {/* Experience Section */}
-        <section id="experience" className="py-32 lg:py-60 px-6 lg:px-10 border-t border-white/5 relative bg-black">
+        <section id="experience" className="py-32 lg:py-60 px-6 lg:px-10 border-t border-white/10 relative bg-black z-20">
           <div className="max-w-7xl mx-auto">
             <div className="reveal mb-24 lg:mb-40">
-              <span className="text-[#d4af37] font-bold tracking-[0.6em] lg:tracking-[0.8em] uppercase text-[10px] lg:text-[12px] mb-6 lg:mb-8 block opacity-40 text-center lg:text-left">The Pedigree</span>
-              <h2 className="text-5xl lg:text-[9vw] font-serif tracking-tighter leading-none text-center lg:text-left">Career <br /> <span className="italic opacity-10">Timeline.</span></h2>
+              <span className="text-[#d4af37] font-bold tracking-[0.6em] lg:tracking-[0.8em] uppercase text-[10px] lg:text-[12px] mb-6 lg:mb-8 block opacity-60 text-center lg:text-left">The Pedigree</span>
+              <h2 className="text-5xl lg:text-[9vw] font-serif tracking-tighter text-white leading-none text-center lg:text-left">Career <br /> <span className="italic text-white/10">Timeline.</span></h2>
             </div>
             
-            <div className="relative border-l border-white/10 ml-2 lg:ml-0 space-y-32 lg:space-y-64">
+            <div className="relative border-l border-white/20 ml-2 lg:ml-0 space-y-32 lg:space-y-64">
               {EXPERIENCES.map((exp, idx) => (
                 <div key={idx} className="reveal relative pl-8 lg:pl-40 group">
                   <div className="absolute left-[-5px] lg:left-[-9px] top-4 lg:top-6 w-2.5 h-2.5 lg:w-4 lg:h-4 rounded-full bg-black border-2 lg:border-4 border-[#d4af37] group-hover:scale-150 group-hover:shadow-[0_0_30px_#d4af37] transition-all duration-700"></div>
                   <div className="grid lg:grid-cols-12 gap-8 lg:gap-16">
                     <div className="lg:col-span-5">
                       <span className="text-[#d4af37] font-black uppercase text-[10px] lg:text-[12px] tracking-[0.6em] lg:tracking-[1em] mb-4 lg:mb-6 block">{exp.company}</span>
-                      <h3 className="text-3xl lg:text-7xl font-serif tracking-tighter leading-none group-hover:text-[#d4af37] transition-all">{exp.role}</h3>
-                      <p className="text-zinc-600 font-mono text-[9px] lg:text-[11px] mt-6 lg:mt-12 tracking-[0.4em] lg:tracking-[0.6em] uppercase">{exp.period}</p>
+                      <h3 className="text-3xl lg:text-6xl font-serif text-white tracking-tighter leading-none group-hover:text-[#d4af37] transition-all">{exp.role}</h3>
+                      <p className="text-zinc-500 font-mono text-[9px] lg:text-[11px] mt-6 lg:mt-12 tracking-[0.4em] lg:tracking-[0.6em] uppercase">{exp.period}</p>
                     </div>
                     <div className="lg:col-span-7 pt-2 lg:pt-6">
-                      <p className="text-zinc-400 text-lg lg:text-2xl font-light italic leading-relaxed max-w-2xl group-hover:text-white transition-all">
+                      <p className="text-zinc-300 text-lg lg:text-2xl font-light italic leading-relaxed max-w-2xl group-hover:text-white transition-all">
                         {exp.description}
                       </p>
                     </div>
@@ -315,10 +357,10 @@ const App: React.FC = () => {
 
         <MagicCanvas />
 
-        {/* Contact Section - Original Brand Colors */}
-        <section id="contact" className="py-32 lg:py-60 px-6 lg:px-10 border-t border-white/5 relative overflow-hidden bg-[radial-gradient(circle_at_bottom,rgba(212,175,55,0.1)_0%,transparent_50%)]">
+        {/* Contact Section */}
+        <section id="contact" className="py-32 lg:py-60 px-6 lg:px-10 border-t border-white/10 relative overflow-hidden bg-[radial-gradient(circle_at_bottom,rgba(212,175,55,0.1)_0%,transparent_50%)] z-20">
           <div className="max-w-7xl mx-auto text-center reveal">
-            <h2 className="text-7xl md:text-[18vw] font-serif tracking-tighter leading-none mb-24 lg:mb-40 italic opacity-5">Connect.</h2>
+            <h2 className="text-7xl md:text-[18vw] font-serif tracking-tighter leading-none mb-24 lg:mb-40 italic text-white/5">Connect.</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 max-w-5xl mx-auto mb-32 lg:mb-60">
               {[
                 { label: 'Secure Email', color: '#ea4335', icon: 'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z', link: SOCIAL_LINKS.email },
@@ -326,26 +368,26 @@ const App: React.FC = () => {
                 { label: 'Source Vault', color: '#ffffff', icon: 'M12 .3a12.1 12.1 0 0 0-3.8 23.6c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12.1 12.1 0 0 0 12 .3z', link: SOCIAL_LINKS.github },
                 { label: 'Blue Sky', color: '#1da1f2', icon: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z', link: SOCIAL_LINKS.twitter }
               ].map(s => (
-                <a key={s.label} href={s.link} target="_blank" className="group flex flex-col items-center gap-6 lg:gap-10 opacity-30 hover:opacity-100 transition-all duration-700">
+                <a key={s.label} href={s.link} target="_blank" className="group flex flex-col items-center gap-6 lg:gap-10 opacity-40 hover:opacity-100 transition-all duration-700">
                   <div 
-                    className="w-20 h-20 lg:w-32 lg:h-32 flex items-center justify-center rounded-[2rem] lg:rounded-[3.5rem] bg-white/[0.02] border-2 border-white/5 transition-all group-hover:scale-110 shadow-2xl"
+                    className="w-20 h-20 lg:w-32 lg:h-32 flex items-center justify-center rounded-[2rem] lg:rounded-[3.5rem] bg-white/[0.05] border-2 border-white/10 transition-all group-hover:scale-110 shadow-2xl kinetic-logo"
                   >
                     <svg className="w-8 h-8 lg:w-12 lg:h-12 transition-all group-hover:scale-125" fill="currentColor" style={{ color: s.color }} viewBox="0 0 24 24"><path d={s.icon}/></svg>
                   </div>
-                  <span className="text-[8px] lg:text-[11px] font-black tracking-[0.5em] lg:tracking-[0.8em] uppercase text-zinc-600 group-hover:text-white transition-colors text-center">{s.label}</span>
+                  <span className="text-[8px] lg:text-[11px] font-black tracking-[0.5em] lg:tracking-[0.8em] uppercase text-zinc-400 group-hover:text-white transition-colors text-center">{s.label}</span>
                 </a>
               ))}
             </div>
             <div className="mt-20 lg:mt-40 inline-block px-10 lg:px-16 py-4 lg:py-6 bg-white/[0.03] rounded-full backdrop-blur-3xl border border-white/10">
-              <span className="text-[10px] lg:text-[12px] font-black uppercase tracking-[1em] lg:tracking-[1.5em] text-[#d4af37]">STABLE_CORE_V.8</span>
+              <span className="text-[10px] lg:text-[12px] font-black uppercase tracking-[1em] lg:tracking-[1.5em] text-[#d4af37]">STABLE_CORE_V.8.4</span>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="py-20 lg:py-32 text-center opacity-30 border-t border-white/5">
+      <footer className="py-20 lg:py-32 text-center opacity-30 border-t border-white/10 relative z-20">
         <div className="flex flex-col gap-8 lg:gap-10 px-6">
-          <p className="text-[10px] lg:text-[12px] text-zinc-500 uppercase tracking-[1em] lg:tracking-[1.5em] leading-relaxed">AYUSHMAN KUMAR MANTRI // ARCHITECT // {new Date().getFullYear()}</p>
+          <p className="text-[10px] lg:text-[12px] text-zinc-400 uppercase tracking-[1em] lg:tracking-[1.5em] leading-relaxed">AYUSHMAN KUMAR MANTRI // ARCHITECT // {new Date().getFullYear()}</p>
           <div className="flex justify-center gap-6 lg:gap-10 opacity-40">
             <div className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-[#d4af37]"></div>
             <div className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-[#ea4335]"></div>
