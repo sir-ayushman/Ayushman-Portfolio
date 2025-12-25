@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Ayushman's Portfolio & Magic Canvas",
+  "description": "A high-end, interactive developer portfolio for Ayushman Kumar Mantri, featuring a 'Magic Canvas' powered by Gemini 2.5 Flash Image for AI-driven image editing.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
